@@ -1,7 +1,7 @@
 // Home page sections. Copy is passed in as children from app/page.tsx; these own layout, art and behaviour.
 import type { ReactNode } from 'react';
 import { arrangements } from '../content/arrangements';
-import { business } from '../content/business';
+import { business, mapAddress, studioDirections } from '../content/business';
 import { deliveryZones } from '../content/delivery';
 import { inSeason, weekOf } from '../content/in-season';
 import { occasions } from '../content/occasions';
@@ -38,8 +38,12 @@ function HeroSection({ children }: Slot) {
   </section>;
 }
 function Eyebrow({ children }: Slot) { return <p className="eyebrow">{children}</p>; }
-function Heading({ children }: Slot) {
-  return <h1 id="hero-heading" className="mt-3 text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[.95] [&_em]:not-italic [&_em]:text-accent-ink">{children}</h1>;
+function Heading({ children }: { children: string }) {
+  // Accent the last word of the opening phrase, including when the headline is a single word.
+  const accent = /^(.*?)([^\s,.!?;:]+)([,.!?;:].*|)$/u.exec(children);
+  return <h1 id="hero-heading" className="mt-3 text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[.95] [overflow-wrap:anywhere] [&_em]:not-italic [&_em]:text-accent-ink">
+    {accent ? <>{accent[1]}<em>{accent[2]}</em>{accent[3]}</> : children}
+  </h1>;
 }
 function Introduction({ children }: Slot) {
   return <p className="mt-6 max-w-[30rem] text-[1.12rem] text-muted md:mt-8 md:text-[1.22rem]">{children}</p>;
@@ -79,7 +83,7 @@ function BucketsWeekSection({ children }: Slot) {
           </ul>
           <div className="hidden flex-col items-center justify-between sm:flex">
             <PressedStem kind="peony" className="w-full" />
-            <p className="specimen border border-[var(--paper-edge)] px-2 py-1.5 text-center text-[.6rem] leading-snug text-paper-muted">Paeonia lactiflora<br />Wild Peony studio<br />{month.slice(0, 3)}</p>
+            <p className="specimen border border-[var(--paper-edge)] px-2 py-1.5 text-center text-[.6rem] leading-snug text-paper-muted">Paeonia lactiflora<br />{business.name}<br />{month.slice(0, 3)}</p>
           </div>
         </div>
       </div>
@@ -175,18 +179,19 @@ export const WeddingTeaser = Object.assign(WeddingTeaserSection, {
 /* ---------- Delivery strip ---------- */
 
 function DeliveryStripSection({ children }: Slot) {
+  const hasZones = deliveryZones.length > 0;
   return <section aria-labelledby="delivery-heading" className="tissue grain relative overflow-hidden py-[clamp(4rem,9vw,7rem)]">
-    <div className="wrap grid items-center gap-12 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-      <div className="relative mx-auto w-full max-w-[28rem]" data-reveal>
+    <div className={`wrap grid items-center gap-12 ${hasZones ? 'md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]' : ''}`}>
+      {hasZones && <div className="relative mx-auto w-full max-w-[28rem]" data-reveal>
         <BloomMap zones={deliveryZones} labels={false} className="w-full" />
         <ul className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-muted" role="list">
           {deliveryZones.map(z => <li key={z.id}><strong className="text-ink">{z.name}</strong> · {aud(z.fee)}</li>)}
         </ul>
-      </div>
+      </div>}
       <div data-reveal>
         {children}
         <div className="mt-8"><CutOffPegs compact /></div>
-        <SiteLink href="/delivery/" className="mt-9 inline-block font-semibold text-accent-ink underline decoration-2 underline-offset-[.3em]">Check your suburb →</SiteLink>
+        <SiteLink href="/delivery/" className="mt-9 inline-block font-semibold text-accent-ink underline decoration-2 underline-offset-[.3em]">{hasZones ? 'Check your suburb' : 'See delivery details'} →</SiteLink>
       </div>
     </div>
   </section>;
@@ -199,23 +204,27 @@ export const DeliveryStrip = Object.assign(DeliveryStripSection, {
 /* ---------- Studio visit ---------- */
 
 function StudioVisitSection({ children }: Slot) {
+  const { hours, location } = business;
+  if (!hours.length && !location) return null;
   return <section aria-labelledby="studio-heading" className="band-sage grain relative py-[clamp(4rem,9vw,7rem)]">
-    <div className="wrap grid gap-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center">
-      <div className="kraft relative -rotate-1 border-[1.5px] border-[var(--ink-line)] p-[clamp(1.5rem,4vw,3rem)] shadow-[4px_5px_0_var(--ink-line)]" data-reveal>
+    <div className={`wrap grid gap-12 md:items-center ${hours.length ? 'md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : ''}`}>
+      {hours.length > 0 && <div className="kraft relative -rotate-1 border-[1.5px] border-[var(--ink-line)] p-[clamp(1.5rem,4vw,3rem)] shadow-[4px_5px_0_var(--ink-line)]" data-reveal>
         <p className="specimen">Studio hours</p>
         <dl className="mt-4 divide-y divide-dashed divide-[var(--kraft-edge)]">
-          {hoursSummary(business.hours).map(row => <div key={row.days} className="flex items-baseline justify-between gap-6 py-2.5">
+          {hoursSummary(hours).map(row => <div key={row.days} className="flex items-baseline justify-between gap-6 py-2.5">
             <dt className="font-display text-[1.5rem]">{row.days}</dt><dd className="font-hand text-[1.4rem]">{row.hours}</dd>
           </div>)}
         </dl>
         <div className="mt-5 flex flex-wrap items-center gap-3"><StudioStatus /></div>
         <TimeZoneNote className="text-kraft-ink/75" />
-      </div>
+      </div>}
       <div data-reveal>
         {children}
-        <p className="mt-6 max-w-md font-semibold">{business.location.label}</p>
-        <p className="mt-2 max-w-md text-muted">{business.location.directions}</p>
-        <a href={mapDirectionsUrl(business.location.mapQuery)} className="mt-6 inline-block font-semibold text-accent-ink underline decoration-2 underline-offset-[.3em]" rel="noopener" target="_blank">Get directions (opens Google Maps)</a>
+        {location && <>
+          <p className="mt-6 max-w-md font-semibold">{location.label}</p>
+          {studioDirections && <p className="mt-2 max-w-md text-muted">{studioDirections}</p>}
+          <a href={mapDirectionsUrl(mapAddress)} className="mt-6 inline-block font-semibold text-accent-ink underline decoration-2 underline-offset-[.3em]" rel="noopener" target="_blank">Get directions (opens Google Maps)</a>
+        </>}
       </div>
     </div>
   </section>;

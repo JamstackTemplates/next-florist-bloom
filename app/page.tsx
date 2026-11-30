@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { BucketsWeek, Closing, DeliveryStrip, FeaturedShelf, Hero, OccasionEnvelopes, StudioVisit, WeddingTeaser } from '../components/home-sections';
+import { business, headline, introduction, serviceArea } from '../content/business';
+import { deliveryZones } from '../content/delivery';
 import { absoluteUrl } from '../lib/paths';
 import { businessStructuredData, jsonLd } from '../lib/structured-data';
 
@@ -9,12 +11,9 @@ export const metadata: Metadata = { alternates: { canonical: absoluteUrl('/') } 
 export default function HomePage() {
   return <>
     <Hero>
-      <Hero.Eyebrow>Florist · Queen Victoria Market, Melbourne</Hero.Eyebrow>
-      <Hero.Heading>Armfuls of <em>peonies</em>, delivered today.</Hero.Heading>
-      <Hero.Introduction>
-        Loose, garden-style flowers cut to the season in our studio beside Queen Victoria Market. Same-day
-        delivery across inner Melbourne when you ask by the cut-off.
-      </Hero.Introduction>
+      <Hero.Eyebrow>Florist{business.location && <> · {business.location.streetAddress}, {business.location.addressLocality}</>}</Hero.Eyebrow>
+      <Hero.Heading>{headline}</Hero.Heading>
+      <Hero.Introduction>{introduction}</Hero.Introduction>
       <Hero.Actions>
         <Hero.PrimaryAction>Send an order enquiry</Hero.PrimaryAction>
         <Hero.SecondaryAction>Browse arrangements</Hero.SecondaryAction>
@@ -51,19 +50,18 @@ export default function HomePage() {
     </WeddingTeaser>
 
     <DeliveryStrip>
-      <DeliveryStrip.Heading>Across inner Melbourne, <em>today</em></DeliveryStrip.Heading>
+      <DeliveryStrip.Heading>{serviceArea ? <>Across {serviceArea}, <em>today</em></> : <>Flowers, <em>delivered</em></>}</DeliveryStrip.Heading>
       <DeliveryStrip.Introduction>
-        Three rings around the studio, from the CBD out to Brighton and Coburg. Enquiries that reach us
-        before the cut-off can usually go out the same day once we confirm.
+        {deliveryZones.length > 0 && 'Three delivery zones surround the studio. '}
+        Enquiries that reach us before the cut-off can usually go out the same day once we confirm.
       </DeliveryStrip.Introduction>
     </DeliveryStrip>
 
     <StudioVisit>
-      <StudioVisit.Heading>Come and <em>smell</em> the peonies</StudioVisit.Heading>
-      <StudioVisit.Introduction>
-        The studio door is always propped open. Pick your own stems from the buckets and we’ll wrap them
-        while you wait.
-      </StudioVisit.Introduction>
+      <StudioVisit.Heading>{business.location ? <>Come and <em>smell</em> the peonies</> : <>When the studio is <em>open</em></>}</StudioVisit.Heading>
+      {business.location && <StudioVisit.Introduction>
+        Pick your own stems from the buckets and we’ll wrap them while you wait.
+      </StudioVisit.Introduction>}
     </StudioVisit>
 
     <Closing>

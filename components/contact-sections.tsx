@@ -1,6 +1,6 @@
 // Contact page pieces: the tissue-wrapped form panel, handwritten gift cards and the herbarium contact label.
 import type { ReactNode } from 'react';
-import { business } from '../content/business';
+import { business, mapAddress, studioDirections } from '../content/business';
 import { mapDirectionsUrl } from '../lib/maps';
 import { hoursSummary } from '../lib/studio-hours';
 import { Icon } from './art/marks';
@@ -29,19 +29,23 @@ export function StudioLabel({ children }: { children?: ReactNode }) {
   const tel = business.phone.replace(/[^\d+]/g, '');
   return <section aria-labelledby="studio-label" className="herbarium p-6 pt-8">
     <p className="specimen text-paper-muted">Specimen · Studio</p>
-    <h2 id="studio-label" className="mt-2 text-[1.9rem]">Email, phone &amp; studio</h2>
+    <h2 id="studio-label" className="mt-2 text-[1.9rem]">Studio contact details</h2>
     <p className="mt-4 text-[1.1rem]"><a className="font-semibold underline decoration-2 [overflow-wrap:anywhere]" href={`mailto:${business.email}`}>{business.email}</a></p>
     {business.phone && <p className="mt-1"><a className="underline" href={`tel:${tel}`}>{business.phone}</a></p>}
     {children}
-    <p className="mt-5 border-t border-dashed border-[var(--paper-edge)] pt-4 font-semibold">{business.location.label}</p>
-    <p className="mt-1 text-paper-muted">{business.location.directions}</p>
-    <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
-      {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.hours}</dd></div>)}
-    </dl>
-    <TimeZoneNote className="text-paper-muted" />
-    <div className="mt-3 flex flex-wrap items-center gap-4">
-      <StudioStatus />
-      <a className="font-semibold underline" href={mapDirectionsUrl(business.location.mapQuery)} target="_blank" rel="noopener">Directions</a>
-    </div>
+    {business.location && <>
+      <p className="mt-5 border-t border-dashed border-[var(--paper-edge)] pt-4 font-semibold">{business.location.label}</p>
+      {studioDirections && <p className="mt-1 text-paper-muted">{studioDirections}</p>}
+    </>}
+    {business.hours.length > 0 && <>
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+        {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.hours}</dd></div>)}
+      </dl>
+      <TimeZoneNote className="text-paper-muted" />
+    </>}
+    {(business.hours.length > 0 || business.location) && <div className="mt-3 flex flex-wrap items-center gap-4">
+      {business.hours.length > 0 && <StudioStatus />}
+      {business.location && <a className="font-semibold underline" href={mapDirectionsUrl(mapAddress)} target="_blank" rel="noopener">Directions</a>}
+    </div>}
   </section>;
 }

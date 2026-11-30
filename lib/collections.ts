@@ -36,7 +36,7 @@ export function findSuburbs(query: string, zones: readonly DeliveryZone[] = deli
   const all = zones.flatMap(zone => zone.suburbs.map(suburb => ({ suburb, zone })));
   const score = ({ suburb }: SuburbMatch) => {
     const name = fold(suburb.name);
-    if (suburb.postcode.startsWith(q) || name.startsWith(q)) return 0;
+    if (fold(suburb.postcode).startsWith(q) || name.startsWith(q)) return 0;
     if (name.includes(q)) return 1;
     return -1;
   };

@@ -5,8 +5,10 @@ import { closures, cutOffs } from '../content/delivery';
 import { formatClock } from '../lib/local-time';
 import { sameDayCopy, sameDayStatus } from '../lib/same-day';
 import { site } from '../lib/site';
+import { timeZoneLabel } from '../lib/time-zone';
 import { SwingTag } from './swing-tag';
 
+const zoneLabel = timeZoneLabel(site.timeZone);
 const weekday = cutOffs.find(c => c.day === 'Monday')?.time;
 const saturday = cutOffs.find(c => c.day === 'Saturday')?.time;
 /** Neutral copy for the static page and visitors without JavaScript. */
@@ -28,7 +30,7 @@ export function SameDayTag({ className = '', idle = false, twine }: { className?
     return () => clearInterval(timer);
   }, []);
   return <SwingTag className={className} idle={idle} twine={twine}>
-    <p className="specimen text-[.68rem] text-kraft-ink/80">Same-day · Melbourne time</p>
+    <p className="specimen text-[.68rem] text-kraft-ink/80">Same-day{zoneLabel && <> · {zoneLabel}</>}</p>
     <p className="font-hand mt-2 text-[clamp(1.2rem,3vw,1.45rem)] leading-[1.15]" aria-live="polite">{copy.headline}</p>
     <p className="mt-2 text-[.9rem] font-semibold leading-snug">{copy.detail}</p>
   </SwingTag>;

@@ -9,6 +9,26 @@ export interface OpeningHours {
   /** Exclusive local HH:MM; overnight intervals are deliberately unsupported. */
   closes?: string;
 }
+/** Parse a weekly schedule with two-letter day codes, optionally grouped into ranges. */
+export function parseOpeningHours(schedule: string): OpeningHours[] {
+  if (!schedule.trim()) return [];
+  const codes = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const hours: OpeningHours[] = DAYS.map(day => ({ day }));
+  for (const entry of schedule.split(';')) {
+    const match = /^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))? (\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(entry.trim());
+    if (!match) throw new Error('Invalid opening hours: ' + entry.trim());
+    const [, first, last = first, opens, closes] = match;
+    const start = codes.indexOf(first);
+    const end = codes.indexOf(last);
+    if (start > end || hours.slice(start, end + 1).some(day => day.opens)) {
+      throw new Error('Overlapping or reversed opening days: ' + entry.trim());
+    }
+    for (let index = start; index <= end; index++) hours[index] = { day: DAYS[index], opens, closes };
+  }
+  validateHours(hours);
+  return hours;
+}
+
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
 export function validateHours(hours: readonly OpeningHours[]): void {

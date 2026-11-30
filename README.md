@@ -25,7 +25,7 @@ npm start          # preview out/ like GitHub Pages would
 | `/arrangements/` | Every arrangement on the bucket shelves with petite/classic/lush prices, an occasion filter (`?occasion=<id>`), size guide and a by-occasion index |
 | `/weddings/` | Three collections as herbarium sheets, the piece-by-piece price ledger, process and seasons |
 | `/delivery/` | Suburb lookup, the three-zone bloom map, the cut-off peg timetable and delivery notes |
-| `/contact/` | Hosted enquiry form when configured, always the public email, phone, hours and message guidance |
+| `/contact/` | Hosted enquiry form when configured, always the public email and message guidance, plus any supplied phone, address and hours |
 | `/404.html` | "This stem's wandered off" |
 
 ## Everyday edits
@@ -35,13 +35,14 @@ npm start          # preview out/ like GitHub Pages would
 | This week's stems on Home | `content/in-season.ts` | `weekOf` (the Monday, `YYYY-MM-DD`) and each stem's `status`: `plenty`, `limited` ("a few left") or `last-week` ("nearly gone") |
 | An arrangement's price or availability | `content/arrangements.ts` | `prices.petite/classic/lush` (whole AUD, petite < classic < lush), `available: false` shows "Resting this week", `featured` puts it on Home (max four) |
 | A new arrangement | `content/arrangements.ts` | Copy an entry; give a unique lowercase `id`, `occasionIds` from `content/occasions.ts`, and an `art` recipe for its bucket illustration |
-| Same-day cut-off times | `content/delivery.ts` | `cutOffs` (HH:MM inside studio hours, or `null` for no deliveries) |
+| Same-day cut-off times | `content/delivery.ts` | `cutOffs` (local HH:MM, or `null` for no deliveries) |
 | Public holidays | `content/delivery.ts` | `closures` (`{ date: 'YYYY-MM-DD', label }`); the tag and open-now status skip these days |
-| Suburbs and fees | `content/delivery.ts` | `deliveryZones[].suburbs` (`id`, `name`, four-digit `postcode`), `fee`, optional earlier `sameDayCutOffOverride` |
+| Suburbs and fees | `content/delivery.ts` | `deliveryZones[].suburbs` (`id`, `name`, `postcode`), `fee`, optional earlier `sameDayCutOffOverride` |
 | Wedding collections and pieces | `content/weddings.ts` | `weddingCollections`, `weddingPieces`, `weddingMinimumSpend`, `weddingSeasons` |
-| Email, phone, studio hours, message tips | `content/business.ts` | `email`, `phone`, `hours`, `location`, `enquiries.order` / `enquiries.wedding` |
-| Headings, introductions, button labels | the route's `app/**/page.tsx` | e.g. `<Hero.Heading>` in `app/page.tsx`, `<Collections.Heading>` in `app/weddings/page.tsx` |
-| Business name | `content/business.ts` `name` and `site.config.json` `name` | |
+| Homepage headline and introduction, contact details, delivery area and studio hours | `content/business.ts` | `headline`, `introduction`, `publicEmail`, `publicPhone`, `serviceArea`, `studioAddress` and `openingSchedule` |
+| Enquiry message tips | `content/business.ts` | `enquiries.order` / `enquiries.wedding` |
+| Other headings, introductions and button labels | the route’s `app/**/page.tsx` | e.g. `<Collections.Heading>` in `app/weddings/page.tsx` |
+| Business name, public description and time zone | `site.config.json` | `name`, `description` and `timeZone` |
 
 For example, when the sweet peas finish, set that stem's `status: 'last-week'` in `content/in-season.ts`; Home
 shows "nearly gone". To rest an arrangement, set `available: false`; Arrangements greys its bucket and shows
@@ -50,15 +51,25 @@ such as `arrangement "peony-armful".prices: petite must cost less than classic`.
 
 Section components (`components/home-sections.tsx`, `arrangement-sections.tsx`, `wedding-sections.tsx`,
 `delivery-sections.tsx`, `contact-sections.tsx`) own markup, layout, art and accessibility. Page files hold the
-copy. Artwork is inline SVG in `components/art/`; there are no photographs or stock images.
+copy. Artwork includes inline SVG in `components/art/` and hero photographs in `public/`.
+
+`studioAddress` lists the street, city, region, postal code and two-letter country code in that order,
+separated by `\n`. Leave the region or postal code empty between separators if needed. Use an empty
+string to hide the address. `openingSchedule` uses two-letter weekdays, 24-hour ranges and semicolons,
+for example `Mo-Fr 09:00–17:00`. A missing day is closed. An empty
+schedule hides public studio hours.
+
+The Jamstacks setup form fills these business details when a customer creates a site. Changing the
+studio address or service area clears the Melbourne suburb list. The delivery page continues to take
+enquiries. Add local suburbs and fees to `deliveryZones` in `content/delivery.ts` to enable the lookup.
 
 ## Time-based behaviour
 
-All times are Melbourne time (`timeZone` in `site.config.json`). The same-day swing tag, the open-now badge, the
+The studio and delivery displays use `timeZone` in `site.config.json`. The same-day swing tag, the open-now badge, the
 suburb lookup's "Today" line and today's cut-off peg are computed in the browser and refresh every minute.
 The static page and visitors without JavaScript see neutral copy ("Same-day delivery: ask by 1pm weekdays,
 11am Saturdays" and the hours list). A zone's cut-off is the earlier of the day's cut-off and the zone's
-override. Dated closures are skipped when naming the next delivery day. Studio hours may not cross midnight;
+override. Dated closures are skipped when naming the next delivery day. Delivery cut-offs and public studio hours are maintained separately. Studio hours may not cross midnight;
 overnight hours fail validation.
 
 ## Design
@@ -167,7 +178,7 @@ node --test jamstacks/config.test.mjs
 ```
 
 Before publication: replace neutral content and shell; validate industry data/schema and all links;
-choose licensed fonts; verify both themes/base-path/embed states; create a neutral 1200×630 public/og.png
+choose licensed fonts; verify both themes/base-path/embed states; choose a neutral social preview image
 from the finished design and wire metadata; replace the icon; generate gallery captures and validate;
 confirm domain/Pages settings and HTTPS; remove `plan/` and `.claude/skills/` after review. The website must not import or
 link the planning folder. No stock screenshot or OG image is supplied as if it were final.

@@ -11,7 +11,7 @@ import { site } from '../../lib/site';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Send an order or wedding enquiry to Wild Peony Florist, beside Queen Victoria Market, Melbourne. We reply to confirm stems, delivery and payment.',
+  description: `Send an order or wedding enquiry to ${business.name}. We reply to confirm stems, delivery and payment.`,
   alternates: { canonical: absoluteUrl('/contact/') },
 };
 

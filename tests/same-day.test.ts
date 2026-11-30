@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { closures, cutOffs } from '../content/delivery.ts';
-import { business } from '../content/business.ts';
+import { parseOpeningHours } from '../lib/hours.ts';
 import { formatClock } from '../lib/local-time.ts';
 import { sameDayCopy, sameDayStatus } from '../lib/same-day.ts';
 import { studioLabel } from '../lib/studio-hours.ts';
@@ -24,7 +24,7 @@ test('Saturday closes same-day at 11:00 and Sunday names Monday', () => {
   const sat = copy('2026-11-28T00:00:00Z'); // Sat 11:00
   assert.equal(sat.detail, 'Next delivery Monday · ask by 1pm');
   assert.equal(at('2026-11-29T00:00:00Z')!.kind, 'no-delivery'); // Sun 11:00
-  assert.deepEqual(copy('2026-11-29T00:00:00Z'), { headline: 'No deliveries today', detail: 'Studio collection only · next delivery tomorrow · ask by 1pm' });
+  assert.deepEqual(copy('2026-11-29T00:00:00Z'), { headline: 'No deliveries today', detail: 'Next delivery tomorrow · ask by 1pm' });
 });
 
 test('a zone cut-off takes the earlier of the two times', () => {
@@ -59,11 +59,12 @@ test('missing or unknown zones stay neutral', () => {
 });
 
 test('studio open-now boundaries for every day, and closures', () => {
-  const label = (iso: string) => studioLabel(business.hours, closures, zone, new Date(iso));
+  const hours = parseOpeningHours('Mo-Fr 08:00–18:00; Sa 08:00–16:00; Su 09:00–13:00');
+  const label = (iso: string) => studioLabel(hours, closures, zone, new Date(iso));
   // Mon 23 Nov 2026 .. Sun 29 Nov 2026, AEDT (UTC+11).
   const days = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
   for (const [i, date] of days.entries()) {
-    const entry = business.hours[i];
+    const entry = hours[i];
     const utc = (hhmm: string, deltaMin: number) => {
       const [h, m] = hhmm.split(':').map(Number);
       return new Date(Date.parse(`${date}T00:00:00+11:00`) + (h * 60 + m + deltaMin) * 60_000).toISOString();
@@ -74,5 +75,5 @@ test('studio open-now boundaries for every day, and closures', () => {
     assert.match(label(utc(entry.closes!, 0)), /^Closed now · opens tomorrow at (8am|9am)$/, `${entry.day} at closing`);
   }
   assert.equal(label('2026-12-24T23:00:00Z'), 'Closed today · Christmas Day · opens Sunday at 9am');
-  assert.equal(studioLabel(business.hours, closures, '', new Date()), 'See studio hours');
+  assert.equal(studioLabel(hours, closures, '', new Date()), 'See studio hours');
 });

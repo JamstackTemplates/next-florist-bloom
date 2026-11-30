@@ -7,7 +7,7 @@ import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
   title: 'Wedding flowers',
-  description: 'Seasonal wedding flowers from a Melbourne studio: three collections from $650, bridal bouquets, ceremony urns, meadow arches and long-table garlands.',
+  description: 'Seasonal wedding flowers designed around your day: three collections from $650, bridal bouquets, ceremony urns, meadow arches and long-table garlands.',
   alternates: { canonical: absoluteUrl('/weddings/') },
 };
 

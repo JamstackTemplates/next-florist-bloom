@@ -45,7 +45,7 @@ export const sizeNotes: Record<SizeName, { label: string; note: string }> = {
 export const arrangements: Arrangement[] = [
   {
     id: 'peony-armful', name: 'The Peony Armful', style: 'bouquet',
-    description: 'The one we’re named for: fat, ruffled peonies wrapped loose in tissue, only while the season lasts.',
+    description: 'Fat, ruffled peonies wrapped loose in tissue, only while the season lasts.',
     stems: ['Coral Charm peonies', 'Sarah Bernhardt peonies', 'garden roses', 'eucalyptus', 'astilbe'],
     palette: 'coral, blush, cream, silver-green', occasionIds: ['birthday', 'anniversary', 'just-because'],
     prices: { petite: 95, classic: 145, lush: 220 }, available: true, seasonal: { from: 10, to: 12 }, sameDay: true, featured: true,

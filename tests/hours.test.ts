@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DAYS, openingLabel, validateHours, type OpeningHours } from '../lib/hours.ts';
+import { DAYS, openingLabel, parseOpeningHours, validateHours, type OpeningHours } from '../lib/hours.ts';
 
 const hours: OpeningHours[] = DAYS.map(day => day === 'Monday' ? { day } : { day, opens: '09:00', closes: '17:00' });
 const at = (date: string, zone = 'America/New_York') => openingLabel(hours, zone, new Date(date));
@@ -23,6 +23,17 @@ test('missing/invalid zones stay neutral and DST changes preserve local service 
   assert.equal(at('2026-11-01T13:59:00Z'), 'Closed · opens today at 09:00');
   assert.equal(at('2026-11-01T14:00:00Z'), 'Open now · until 17:00');
 });
+test('setup schedule accepts ranges, skipped days and empty hours', () => {
+  const parsed = parseOpeningHours('Mo-Tu 09:00–17:00; Sa 10:00-12:30');
+  assert.deepEqual(parsed.filter(day => day.opens), [
+    { day: 'Monday', opens: '09:00', closes: '17:00' },
+    { day: 'Tuesday', opens: '09:00', closes: '17:00' },
+    { day: 'Saturday', opens: '10:00', closes: '12:30' },
+  ]);
+  assert.deepEqual(parseOpeningHours(''), []);
+  assert.throws(() => parseOpeningHours('Mo-Tu 09:00–17:00; Tu 10:00–18:00'), /Overlapping/);
+});
+
 test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
   assert.doesNotThrow(() => validateHours(hours));
   for (const opens of ['24:00', '9:00', '18:00']) assert.throws(() => validateHours(hours.map(x => x.day === 'Tuesday' ? { ...x, opens } : x)), /Tuesday/);

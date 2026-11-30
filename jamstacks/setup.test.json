@@ -1,0 +1,29 @@
+{
+  "domain": "fleur-fern.example",
+  "values": {
+    "name": "Fleur & Fern Studio",
+    "description": "Hand-tied bouquets, floral gifts and bespoke event designs. Explore our flower collections or ask about a custom piece for your table, doorway or ceremony.",
+    "headline": "Colour for the table. Joy for the door.",
+    "introduction": "From a single striking vase to flowers for a roomful of guests, we build each piece around your palette. Tell us what you’re celebrating and where it’s going.",
+    "email": "bonjour@fleur-fern.example",
+    "phone": "+1 514 555 0146",
+    "serviceArea": "Greater Montréal",
+    "address": {
+      "streetAddress": "246 Rue Saint-Paul",
+      "addressLocality": "Montréal",
+      "addressRegion": "QC",
+      "postalCode": "H2Y 1H1",
+      "addressCountry": "CA"
+    },
+    "hours": {
+      "monday": "10:30–16:30",
+      "tuesday": "10:30–16:30",
+      "wednesday": "10:30–16:30",
+      "thursday": "11:00–19:00",
+      "friday": "09:30–17:30",
+      "saturday": "",
+      "sunday": ""
+    },
+    "timeZone": "America/Toronto"
+  }
+}

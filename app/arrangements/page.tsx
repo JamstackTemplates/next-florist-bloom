@@ -4,12 +4,13 @@ import { PeonySpray } from '../../components/art/objects';
 import { OccasionShelf } from '../../components/occasion-shelf';
 import { PageHead } from '../../components/page-head';
 import { arrangements, floristsChoice } from '../../content/arrangements';
+import { serviceArea } from '../../content/business';
 import { occasions } from '../../content/occasions';
 import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
   title: 'Arrangements',
-  description: 'Peony armfuls, market posies, garden bouquets and sympathy wreaths in petite, classic and lush sizes, with same-day delivery across inner Melbourne.',
+  description: `Peony armfuls, market posies, garden bouquets and sympathy wreaths in petite, classic and lush sizes, with same-day delivery${serviceArea ? ` across ${serviceArea}` : ''}.`,
   alternates: { canonical: absoluteUrl('/arrangements/') },
 };
 

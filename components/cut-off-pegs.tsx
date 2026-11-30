@@ -27,7 +27,7 @@ export function CutOffPegs({ compact = false }: { compact?: boolean }) {
         <span aria-hidden="true" className="absolute top-0 h-5 w-2 rounded-sm border border-[var(--ink-line)] bg-[var(--kraft-edge)]" />
         <span className={`mt-2 min-w-[5.5rem] border-[1.5px] border-[var(--ink-line)] px-3 pt-3 pb-2 text-center shadow-[2px_3px_0_var(--ink-line)] ${isToday ? 'bg-primary text-on-primary' : 'kraft text-kraft-ink'}`}>
           <span className="specimen block text-[.68rem]">{row.day}{isToday ? <span className="sr-only"> (today)</span> : null}</span>
-          <span className="font-hand block text-[1.25rem] leading-tight">{row.time ? `by ${formatClock(row.time)}` : 'studio only'}</span>
+          <span className="font-hand block text-[1.25rem] leading-tight">{row.time ? `by ${formatClock(row.time)}` : 'no delivery'}</span>
           {isToday && <span aria-hidden="true" className="specimen block text-[.6rem]">today</span>}
         </span>
       </li>;

@@ -71,7 +71,7 @@ export function sameDayCopy(status: SameDayStatus): { headline: string; detail: 
   switch (status.kind) {
     case 'open': return { headline: `Ask by ${formatClock(status.cutOff)} today`, detail: `${formatRemaining(status.minutesLeft)} to go for same-day` };
     case 'passed': return { headline: 'Today’s cut-off has passed', detail: nextLine(status.next) };
-    case 'no-delivery': return { headline: 'No deliveries today', detail: `Studio collection only · ${nextLine(status.next, 'next')}` };
+    case 'no-delivery': return { headline: 'No deliveries today', detail: nextLine(status.next) };
     case 'closed': return { headline: `Closed today · ${status.label}`, detail: nextLine(status.next) };
   }
 }

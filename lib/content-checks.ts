@@ -1,12 +1,11 @@
 // Content validation used by the tests. Every failure names the item and field to fix.
 import { arrangements as defaultArrangements, type Arrangement } from '../content/arrangements.ts';
-import { business } from '../content/business.ts';
 import { closures as defaultClosures, cutOffs as defaultCutOffs, deliveryZones as defaultZones, type Closure, type CutOff, type DeliveryZone } from '../content/delivery.ts';
 import { inSeason as defaultInSeason, weekOf as defaultWeekOf, type SeasonalStem } from '../content/in-season.ts';
 import { occasions as defaultOccasions, type Occasion } from '../content/occasions.ts';
 import { weddingCollections, weddingMinimumSpend, weddingPieces, type WeddingCollection, type WeddingPiece } from '../content/weddings.ts';
-import { DAYS, validateHours, type OpeningHours } from './hours.ts';
-import { clockPattern, toMinutes } from './local-time.ts';
+import { DAYS } from './hours.ts';
+import { clockPattern } from './local-time.ts';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -90,7 +89,7 @@ export function checkWeddings(collections: readonly WeddingCollection[] = weddin
 
 export function checkDelivery(
   zones: readonly DeliveryZone[] = defaultZones, cutOffs: readonly CutOff[] = defaultCutOffs,
-  closures: readonly Closure[] = defaultClosures, hours: readonly OpeningHours[] = business.hours,
+  closures: readonly Closure[] = defaultClosures,
 ): void {
   checkIds('deliveryZones', zones);
   checkIds('suburbs', zones.flatMap(zone => zone.suburbs));
@@ -102,7 +101,7 @@ export function checkDelivery(
       fail(`delivery zone "${zone.id}".sameDayCutOffOverride: use HH:MM`);
     }
     for (const suburb of zone.suburbs) {
-      if (!/^\d{4}$/.test(suburb.postcode)) fail(`suburb "${suburb.id}".postcode: four digits`);
+      required(`suburb "${suburb.id}".postcode`, suburb.postcode);
       const key = suburb.name.trim().toLowerCase();
       if (names.has(key)) fail(`suburb "${suburb.id}": "${suburb.name}" is already listed in ${names.get(key)}`);
       if (postcodes.has(suburb.postcode)) fail(`suburb "${suburb.id}": postcode ${suburb.postcode} is already listed for ${postcodes.get(suburb.postcode)}`);
@@ -110,18 +109,12 @@ export function checkDelivery(
       postcodes.set(suburb.postcode, suburb.id);
     }
   }
-  validateHours(hours);
   for (const day of DAYS) {
     const matches = cutOffs.filter(entry => entry.day === day);
     if (matches.length !== 1) fail(`cutOffs: ${day} must occur exactly once`);
     const { time } = matches[0];
     if (time === null) continue;
     if (!clockPattern.test(time)) fail(`cutOffs: ${day} time "${time}" must be HH:MM or null`);
-    const open = hours.find(entry => entry.day === day)!;
-    if (!open.opens || !open.closes) fail(`cutOffs: ${day} has a cut-off but the studio is closed that day`);
-    if (toMinutes(time) <= toMinutes(open.opens) || toMinutes(time) >= toMinutes(open.closes)) {
-      fail(`cutOffs: ${day} cut-off ${time} must fall inside studio hours (${open.opens}–${open.closes})`);
-    }
   }
   const dates = new Set<string>();
   for (const c of closures) {

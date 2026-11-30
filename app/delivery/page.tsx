@@ -3,11 +3,14 @@ import { CtaBand } from '../../components/arrangement-sections';
 import { LookupTag, Notes, Timetable, Zones } from '../../components/delivery-sections';
 import { PageHead } from '../../components/page-head';
 import { SameDayTag } from '../../components/same-day-tag';
+import { TimeZoneNote } from '../../components/time-zone-note';
+import { serviceArea } from '../../content/business';
+import { deliveryZones } from '../../content/delivery';
 import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
   title: 'Delivery & same-day cut-offs',
-  description: 'Flower delivery across inner Melbourne from $15. Same-day when you ask by 1pm weekdays or 11am Saturdays; check your suburb and zone.',
+  description: `Flower delivery${serviceArea ? ` across ${serviceArea}` : ''}. Check the same-day cut-offs and ask us about your delivery.`,
   alternates: { canonical: absoluteUrl('/delivery/') },
 };
 
@@ -15,24 +18,27 @@ export const metadata: Metadata = {
 export default function DeliveryPage() {
   return <>
     <PageHead eyebrow="Delivery" title={<>Out the door <em>by bike and van</em></>} aside={<SameDayTag className="w-[15rem]" idle twine={64} />}>
-      <p>We deliver across three rings of inner Melbourne, six days a week. Ask before the cut-off and your flowers can
+      <p>{serviceArea && <>We deliver across {serviceArea}. </>}Ask before the cut-off and your flowers can
         usually go out the same day once we confirm.</p>
     </PageHead>
 
-    <LookupTag />
+    {deliveryZones.length > 0 && <>
+      <LookupTag />
 
-    <Zones>
-      <Zones.Heading>The <em>bloom map</em></Zones.Heading>
-      <Zones.Introduction>
-        Three rings around the studio. The further the petal, the earlier we need to hear from you.
-      </Zones.Introduction>
-    </Zones>
+      <Zones>
+        <Zones.Heading>The <em>bloom map</em></Zones.Heading>
+        <Zones.Introduction>
+          Check the delivery fee and same-day cut-off for your area.
+        </Zones.Introduction>
+      </Zones>
+    </>}
 
     <Timetable>
       <Timetable.Heading>Same-day <em>cut-offs</em></Timetable.Heading>
       <Timetable.Introduction>
-        Times are Melbourne time. After the cut-off we’ll suggest the next delivery day when we reply.
+        After the cut-off we’ll suggest the next delivery day when we reply.
       </Timetable.Introduction>
+      <TimeZoneNote />
     </Timetable>
 
     <Notes>

@@ -10,18 +10,19 @@ import { SiteFooter } from '../components/site-footer';
 import { RevealOnScroll } from '../components/reveal';
 import { business } from '../content/business';
 import { site } from '../lib/site';
+import { floristImage } from '../lib/structured-data';
 import './tailwind.input.css';
 
-const description = site.description || business.introduction;
+const { description } = business;
 const socialImage = site.url
-  ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${business.name}: an armful of peonies in kraft paper with a same-day swing tag` }]
+  ? [{ url: `${site.url}${floristImage}`, width: 928, height: 880, alt: "An armful of peonies and garden flowers wrapped in kraft paper" }]
   : undefined;
 
 export const metadata: Metadata = {
-  title: { default: `${business.name} · Melbourne florist & same-day flowers`, template: `%s · ${business.name}` },
+  title: { default: `${business.name} · Florist & same-day flowers`, template: `%s · ${business.name}` },
   description,
   ...(site.url ? { metadataBase: new URL(`${site.url}/`) } : {}),
-  openGraph: { type: 'website', siteName: business.name, title: business.name, description, locale: 'en_AU', images: socialImage },
+  openGraph: { type: 'website', siteName: business.name, title: business.name, description, images: socialImage },
   twitter: { card: 'summary_large_image', title: business.name, description, images: socialImage?.map(i => i.url) },
 };
 
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en-AU" suppressHydrationWarning>
+  return <html lang="en" suppressHydrationWarning>
     <head><ThemeScript /></head>
     <body><ThemeProvider>
       <a className="skip-link" href="#main">Skip to content</a>

@@ -1,29 +1,43 @@
-import { business } from '../content/business.ts';
+import { business, mapAddress, serviceArea } from '../content/business.ts';
 import { deliveryZones } from '../content/delivery.ts';
+import { mapSearchUrl } from './maps.ts';
 import { absoluteUrl } from './paths.ts';
+
+export const floristImage = '/hero-peonies-light.jpg';
 
 /** Florist schema derived from content/business.ts and content/delivery.ts. */
 export function businessStructuredData() {
   const url = absoluteUrl('/');
-  const image = url ? `${url}og.png` : undefined;
+  const image = url ? new URL(floristImage.slice(1), url).toString() : undefined;
+  const { location, hours } = business;
+  const openingHoursSpecification = hours.flatMap(({ day, opens, closes }) => opens && closes ? [{
+    '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${day}`, opens, closes,
+  }] : []);
+  const areaServed = [
+    ...(serviceArea ? [{ '@type': 'Place', name: serviceArea }] : []),
+    ...deliveryZones.flatMap(zone => zone.suburbs.map(suburb => ({
+      '@type': 'Place', name: `${suburb.name} ${suburb.postcode}`,
+    }))),
+  ];
   return {
     '@context': 'https://schema.org', '@type': 'Florist',
-    name: business.name, description: business.introduction, email: business.email,
+    name: business.name, description: business.description, email: business.email,
     ...(business.phone ? { telephone: business.phone } : {}),
     ...(url ? { url } : {}), ...(image ? { image } : {}),
     priceRange: '$$', currenciesAccepted: 'AUD',
-    address: {
-      '@type': 'PostalAddress', streetAddress: business.location.label.split(',')[0],
-      addressLocality: business.location.locality, addressRegion: business.location.region,
-      postalCode: business.location.postcode, addressCountry: business.location.country,
-    },
-    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.location.mapQuery)}`,
-    openingHoursSpecification: business.hours.filter(entry => entry.opens && entry.closes).map(entry => ({
-      '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${entry.day}`, opens: entry.opens, closes: entry.closes,
-    })),
-    areaServed: deliveryZones.flatMap(zone => zone.suburbs.map(suburb => ({
-      '@type': 'Place', name: `${suburb.name} VIC ${suburb.postcode}`,
-    }))),
+    ...(location ? {
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: location.streetAddress,
+        addressLocality: location.addressLocality,
+        ...(location.addressRegion ? { addressRegion: location.addressRegion } : {}),
+        ...(location.postalCode ? { postalCode: location.postalCode } : {}),
+        addressCountry: location.addressCountry,
+      },
+      hasMap: mapSearchUrl(mapAddress),
+    } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
+    ...(areaServed.length ? { areaServed } : {}),
   };
 }
 

@@ -1,12 +1,12 @@
 // Delivery zones, same-day cut-offs and dated closures. All times are local to site.config.json's
-// time zone (Australia/Melbourne). Frequent owner edits: cut-off times, closures, suburbs and fees.
+// time zone. Frequent owner edits: cut-off times, closures, suburbs and fees.
 import type { Day } from '../lib/hours.ts';
 
 export interface Suburb {
   /** Stable URL-safe ID. */
   id: string;
   name: string;
-  /** Four-digit Victorian postcode. */
+  /** Postal code as displayed. */
   postcode: string;
 }
 
@@ -83,6 +83,7 @@ export const deliveryZones: DeliveryZone[] = [
   },
 ];
 
+// Delivery cut-offs are independent of public studio hours.
 export const cutOffs: CutOff[] = [
   { day: 'Monday', time: '13:00' },
   { day: 'Tuesday', time: '13:00' },

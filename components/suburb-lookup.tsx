@@ -15,7 +15,8 @@ export function SuburbLookup() {
   const [picked, setPicked] = useState<SuburbMatch | null>(null);
   const [today, setToday] = useState<string>('');
   const matches = findSuburbs(query);
-  const exact = matches.find(m => m.suburb.name.toLowerCase() === query.trim().toLowerCase() || m.suburb.postcode === query.trim());
+  const normalized = query.trim().toLowerCase();
+  const exact = matches.find(m => m.suburb.name.toLowerCase() === normalized || m.suburb.postcode.toLowerCase() === normalized);
   const result = picked ?? exact ?? null;
 
   const zoneCutOff = result?.zone.sameDayCutOffOverride;
@@ -36,7 +37,7 @@ export function SuburbLookup() {
 
   return <div>
     <label htmlFor={id} className="font-display block text-[1.6rem] leading-tight text-kraft-ink">Where are the flowers going?</label>
-    <input id={id} type="search" inputMode="search" autoComplete="off" placeholder="Suburb or postcode, e.g. Brunswick or 3182"
+    <input id={id} type="search" inputMode="search" autoComplete="off" placeholder="Suburb or postcode"
       value={query} onChange={e => { setQuery(e.target.value); setPicked(null); }}
       aria-describedby={`${id}-result`}
       className="mt-3 block min-h-12 w-full rounded-md border-[1.5px] border-[var(--ink-line)] bg-[#FFFBF3] px-4 text-[1.05rem] text-[#22331F] placeholder:text-[#6B6656] focus-visible:outline-[var(--primary)]" />

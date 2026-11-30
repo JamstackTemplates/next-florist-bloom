@@ -15,18 +15,20 @@ export function SiteFooter() {
         <div>
           <Wordmark tone="deep" />
           <p className="font-display mt-6 max-w-[16ch] text-[1.9rem] leading-[1.1]">Cut this morning, in a vase by tonight.</p>
-          <p className="mt-4 max-w-sm text-on-deep-muted">{business.tagline}</p>
+          <p className="mt-4 max-w-sm text-on-deep-muted">{business.description}</p>
         </div>
         <div className="herbarium -rotate-1 p-6 pt-7 md:mt-2">
           <p className="specimen text-paper-muted">Specimen · Studio</p>
-          <p className="font-display mt-2 text-xl leading-snug">{business.location.label}</p>
-          <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[.95rem]">
-            {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.hours}</dd></div>)}
-          </dl>
-          <TimeZoneNote className="text-paper-muted" />
-          <StudioStatus className="mt-3 text-paper-ink" />
+          {business.location && <p className="font-display mt-2 text-xl leading-snug">{business.location.label}</p>}
+          {business.hours.length > 0 && <>
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[.95rem]">
+              {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.hours}</dd></div>)}
+            </dl>
+            <TimeZoneNote className="text-paper-muted" />
+            <StudioStatus className="mt-3 text-paper-ink" />
+          </>}
           <p className="mt-4 border-t border-dashed border-[var(--paper-edge)] pt-3 text-[.95rem]">
-            <a className="font-semibold underline" href={`mailto:${business.email}`}>{business.email}</a>
+            <a className="font-semibold underline [overflow-wrap:anywhere]" href={`mailto:${business.email}`}>{business.email}</a>
             {business.phone && <><br /><a className="underline" href={`tel:${tel}`}>{business.phone}</a></>}
           </p>
         </div>
@@ -39,7 +41,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="wrap flex flex-wrap justify-between gap-4 border-t border-white/15 py-5 text-sm text-on-deep-muted">
-        <p>{business.name} is a sample florist for the Jamstacks gallery. Orders are enquiries until we reply.</p>
+        <p>{business.name} · Orders are enquiries until we reply.</p>
         <span title="Made with love by jamstacks.net">with <span role="img" aria-label="love">❤️</span> <a className="text-on-deep no-underline hover:underline" href="https://jamstacks.net">jamstacks.net</a></span>
       </div>
     </div>

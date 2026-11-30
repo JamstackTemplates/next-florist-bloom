@@ -13,7 +13,7 @@ const links = [
 export function SiteHeader() {
   return <header className="tissue relative z-30 border-b border-line">
     <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-1 pt-3 pb-1 md:min-h-[5.75rem] md:flex-nowrap md:py-3">
-      <div className="relative">
+      <div className="relative min-w-0">
         <Wordmark />
         <HeaderSprig className="pointer-events-none absolute -bottom-4 left-10 w-40 opacity-90 max-md:hidden" />
       </div>

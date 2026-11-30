@@ -23,16 +23,16 @@ components. Put headings, calls to action, labels and captions in page order. Ba
 own the semantic markup, Tailwind styles, accessibility and behavior. Keep typed data in `content/`
 for values the site reads programmatically, including contact details and structured collections.
 Document fields and validate IDs, required
-fields, prices, availability and references with item-specific failures. Rename in content and
-site.config.json. Keep the provisioner's config shape: name, description, domain, optional timeZone,
+fields, prices, availability and references with item-specific failures. Change the name, description
+and time zone in site.config.json. Keep the bindable setup literals in content/business.ts. Keep the provisioner's config shape: name, description, domain, optional timeZone,
 jamstacks.siteId/cdnUrl and optional provisioningId. Business data never goes there. Reuse the design's
 illustrations and palette rather than adding unrelated assets.
 
-### Wild Peony file ownership
+### Florist file ownership
 
 - Page copy, in visitor order: `app/page.tsx`, `app/arrangements/page.tsx`, `app/weddings/page.tsx`,
   `app/delivery/page.tsx`, `app/contact/page.tsx`, `app/not-found.tsx`.
-- Typed data: `content/business.ts` (contact, studio hours, message tips), `content/arrangements.ts`
+- Typed data: `content/business.ts` (homepage headline and introduction, public contact details, service area, address, studio hours, message tips), `content/arrangements.ts`
   (collection, sizes, bucket `art` recipes), `content/occasions.ts`, `content/in-season.ts` (weekly stems),
   `content/weddings.ts`, `content/delivery.ts` (zones, suburbs, cut-offs, closures).
 - Validation: `lib/content-checks.ts` (item-specific failures, run by `tests/content.test.ts`).
@@ -41,7 +41,7 @@ illustrations and palette rather than adding unrelated assets.
   `components/same-day-tag.tsx`. Other client components: `occasion-shelf.tsx`, `suburb-lookup.tsx`,
   `cut-off-pegs.tsx`, `studio-status.tsx`, `reveal.tsx`.
 - Artwork (inline SVG, token colours, off-register outline style): `components/art/`.
-- `public/og.png` was composed from the hero art; regenerate it after changing the hero or name.
+- Social previews reuse the neutral light hero photograph. Keep metadata and JSON-LD in sync if it changes.
 
 ## Styling: Tailwind CSS v4
 
